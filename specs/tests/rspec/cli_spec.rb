@@ -309,6 +309,18 @@ RSpec.describe Issuer::CLI do
   end
 
   describe 'version and help' do
+    it 'prints the version and exits successfully for --version' do
+      expect { described_class.start(['--version']) }
+        .to output("Issuer version #{Issuer::VERSION}\n").to_stdout
+        .and raise_error(SystemExit) { |e| expect(e.status).to eq(0) }
+    end
+
+    it 'rejects -v instead of printing the version or processing a file' do
+      expect { described_class.start(%w[-v --file examples/minimal-example.yml --dry]) }
+        .to output(/Unknown option: -v/).to_stderr
+        .and raise_error(SystemExit) { |e| expect(e.status).not_to eq(0) }
+    end
+
     it 'shows version with --version' do
       expect {
         cli = Issuer::CLI.new

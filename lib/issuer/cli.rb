@@ -27,15 +27,18 @@ module Issuer
     class_option :auto_metadata, type: :boolean, desc: 'Automatically create all missing metadata (versions and tags) without prompting'
 
     class_option :help, type: :boolean, aliases: ['-h'], desc: 'Show help message'
-    class_option :version, type: :boolean, aliases: ['-v'], desc: 'Show version'
+    class_option :version, type: :boolean, desc: 'Show version'
 
     # Handle special options first
     def self.start given_args=ARGV, config={}
       # Handle --version option
-      if given_args.include?('--version') || given_args.include?('-v')
+      if given_args.include?('--version')
         puts "Issuer version #{Issuer::VERSION}"
         exit 0
       end
+
+      # Don't let an old version request fall through to processing --file.
+      abort 'Unknown option: -v. Use --version instead.' if given_args.include?('-v')
 
       # Handle --help option
       if given_args.include?('--help') || given_args.include?('-h') || given_args.empty?
